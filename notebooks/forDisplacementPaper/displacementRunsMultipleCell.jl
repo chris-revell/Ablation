@@ -120,61 +120,57 @@ orderedByPeff = sortperm(p_eff[internalCells]; rev=true)
 randOrder = randperm(length(internalCellIndices))
 pairs = [sort(randOrder[2*i-1:2*i]) for i=1:length(randOrder)÷2]
 
-ablatedStrings = [f[28:end-5] for f in readdir(datadir("displacementFields", "MultiCell", dateString)) if occursin("Ablated",f)]
-ablatedPairs = [parse.(Int64, split(f, "_")) for f in ablatedStrings]
-
 neighbourMatrix = matrices.B*matrices.Bᵀ
 
-# for p in pairs[1:12]
-for p in ablatedPairs
+for p in pairs[1:12]
     @show p
-    # if isfile(datadir("displacementFields", "MultiCell", dateString, "$(dateString)_Ablated$(p[1])_$(p[2]).jld2"))
-    #     # skip
-    # elseif p[1]∈findall(x->x!=0, neighbourMatrix[p[2],:])
-    #     # skip
-    # else
-    #     println("Cells $(p[1]), $(p[2]) ablated")
-    #     Rtmp, Atmp, Btmp = ablateCells(R, matrices.A, matrices.B, p)
+    if isfile(datadir("displacementFields", "MultiCell", dateString, "$(dateString)_Ablated$(p[1])_$(p[2]).jld2"))
+        # skip
+    elseif p[1]∈findall(x->x!=0, neighbourMatrix[p[2],:])
+        # skip
+    else
+        println("Cells $(p[1]), $(p[2]) ablated")
+        Rtmp, Atmp, Btmp = ablateCells(R, matrices.A, matrices.B, p)
 
-    #     integAblated = vertexModel(abstol = 1e-8,
-    #                     reltol = 1e-8,
-    #                     sstol = 3e-5,
-    #                     termSteadyState=true,                        
-    #                     initialSystem="argument",
-    #                     # nCycles=0.5,
-    #                     R_in=Rtmp,
-    #                     A_in=Atmp,
-    #                     B_in=Btmp,
-    #                     pressureExternal=0.0,
-    #                     γ = params.γ,
-    #                     L₀ = params.L₀,
-    #                     energyModel = "quadratic",
-    #                     divisionToggle=0,                        
-    #                     printToggle=1,
-    #                     outputToggle=1,
-    #                     frameDataToggle=0,
-    #                     frameImageToggle=0,
-    #                     videoToggle=0,
-    #                 )
+        integAblated = vertexModel(abstol = 1e-8,
+                        reltol = 1e-8,
+                        sstol = 3e-5,
+                        termSteadyState=true,                        
+                        initialSystem="argument",
+                        # nCycles=0.5,
+                        R_in=Rtmp,
+                        A_in=Atmp,
+                        B_in=Btmp,
+                        pressureExternal=0.0,
+                        γ = params.γ,
+                        L₀ = params.L₀,
+                        energyModel = "quadratic",
+                        divisionToggle=0,                        
+                        printToggle=1,
+                        outputToggle=1,
+                        frameDataToggle=0,
+                        frameImageToggle=0,
+                        videoToggle=0,
+                    )
                         
-    #     paramsAblated, matricesAblated = integAblated.p
-    #     Rablated = reinterpret(SVector{2,Float64}, integAblated.u)
-    #     Aablated = matricesAblated.A
-    #     Bablated = matricesAblated.B
-    #     Fablated = matricesAblated.F
-    #     Fmax = maximum(norm.(sum(Fablated, dims=2)))
-    #     @show Fmax
-    #     ablationCOM1 = cellCentres[p[1]] 
-    #     ablationCOM2 = cellCentres[p[2]] 
-    #     jldsave(datadir("displacementFields", "MultiCell", dateString, "$(dateString)_Ablated$(p[1])_$(p[2]).jld2"); 
-    #         Rablated,
-    #         Aablated, 
-    #         Bablated, 
-    #         Fablated, 
-    #         ablationCOM1,
-    #         ablationCOM2,
-    #     )
-    # end
+        paramsAblated, matricesAblated = integAblated.p
+        Rablated = reinterpret(SVector{2,Float64}, integAblated.u)
+        Aablated = matricesAblated.A
+        Bablated = matricesAblated.B
+        Fablated = matricesAblated.F
+        Fmax = maximum(norm.(sum(Fablated, dims=2)))
+        @show Fmax
+        ablationCOM1 = cellCentres[p[1]] 
+        ablationCOM2 = cellCentres[p[2]] 
+        jldsave(datadir("displacementFields", "MultiCell", dateString, "$(dateString)_Ablated$(p[1])_$(p[2]).jld2"); 
+            Rablated,
+            Aablated, 
+            Bablated, 
+            Fablated, 
+            ablationCOM1,
+            ablationCOM2,
+        )
+    end
     
     if isfile(datadir("displacementFields", "MultiCell", dateString, "$(dateString)_Divided$(p[1])_$(p[2]).jld2"))
         # skip

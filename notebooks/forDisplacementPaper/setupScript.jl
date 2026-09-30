@@ -63,12 +63,15 @@ importedData = load(datadir("displacementFields", dateString, "$(dateString)_Ini
 @unpack R, params, matrices = importedData
 
 # Establish a set of cells for which ablated and divided results have been created
-testFiles = filter(x->(occursin("Divided",x)||occursin("Ablated",x))&&occursin(".jld2",x), readdir(datadir("displacementFields", dateString)))
+# testFiles = filter(x->(occursin("Divided",x)||occursin("Ablated",x))&&occursin(".jld2",x), readdir(datadir("displacementFields", dateString)))
+testFiles = filter(x->occursin(".jld2",x), readdir(datadir("displacementFields", dateString)))
 dividedCellsAll = parse.(Int64, [i[(length(dateString)+1+length("Divided"))+1:end-5] for i in testFiles if occursin("Divided", i)])
 ablatedCellsAll = parse.(Int64, [i[(length(dateString)+1+length("Ablated"))+1:end-5] for i in testFiles if occursin("Ablated", i)])
+t1EdgesAll = parse.(Int64, [i[(length(dateString)+1+length("T1"))+1+1:end-5] for i in testFiles if occursin("T1", i)])
 peripheralCellIndices = findall(x->x!=0, findPeripheralCells(matrices.B))
 dividedCells = setdiff(dividedCellsAll, peripheralCellIndices)
 ablatedCells = setdiff(ablatedCellsAll, peripheralCellIndices)
+t1Edges = setdiff(t1EdgesAll, peripheralCellIndices)
 # testCells = dividedCells∩ablatedCells
 
 centralCellThreshold = 0.3
