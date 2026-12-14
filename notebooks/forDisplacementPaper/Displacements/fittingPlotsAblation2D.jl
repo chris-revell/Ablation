@@ -22,8 +22,6 @@ using CSV
 
 include(projectdir("notebooks", "forDisplacementPaper", "setupScript.jl"))  
 
-symmetricLimits(input) = (-maximum(abs.(input)), maximum(abs.(input)))
-
 # data = load(datadir("displacementFields", dateString, "fittingParamsAblation.jld2"))
 # @unpack fittingParams, divθs, Peffs_all, ζᵢ, as, bs, cs, ds, es, divθsVec, ablatedCells = data
 

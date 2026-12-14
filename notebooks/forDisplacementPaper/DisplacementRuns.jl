@@ -22,7 +22,7 @@ using DiffEqCallbacks
 @from "$(srcdir("Stresses.jl"))" using Stresses
 @from "$(srcdir("DivideCell.jl"))" using DivideCell
 
-deNovoSystem = true
+deNovoSystem = false
 
 γ_in = 0.2
 L₀_in = 3.0
@@ -115,11 +115,11 @@ peripheralCells = findPeripheralCells(matrices.B)
 peripheralCellIndices = findall(x->x!=0, peripheralCells)
 internalCells = peripheralCells.==0
 
-orderedByRadius = sortperm(radii[internalCells])
+orderedByRadius = sortperm(radii)
 orderedByPeff = sortperm(p_eff[internalCells]; rev=true)
 
-# for i in orderedByPeff[1:24]
-for i in rand(findall(x->x==1, internalCells), 4)
+for i in orderedByRadius[1:4]
+# for i in rand(findall(x->x==1, internalCells), 4)
     @show i
     if isfile(datadir("displacementFields", dateString, "$(dateString)_Ablated$(i).jld2"))
         # skip

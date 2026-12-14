@@ -1,4 +1,5 @@
 
+@from "$(srcdir("Stresses.jl"))" using Stresses
 
 # dateString = "25-12-02-16-58-52"
 # dateString = "26-06-19-08-32-27"
@@ -8,7 +9,9 @@ dateString = "26-08-27-12-48-37_2"
 
 # order = "PeffRising"
 # order = "PeffFalling"
-order = "Radius"
+# order = "Radius"
+
+symmetricLimits(input) = (-maximum(abs.(input)), maximum(abs.(input)))
 
 function ϕ(θs, p)
     out = []
@@ -36,17 +39,26 @@ function ϕReduced(θs, p)
     return out
 end
 
-function r(radii, p)
+function ϕReduced2(θs, rs, p)
     out = []
-    for (i, r) in enumerate(radii)
-        tmp = p[1] + p[2]*r^p[3]
-        push!(out, tmp)
+    for i=1:length(θs)
+        push!(out, p[1]*rs[i]^p[4] + p[2]*cos(2.0*θs[i]-p[3])*rs[i]^p[5])
     end
     return out
 end
 
+# function r(radii, p)
+#     out = []
+#     for (i, r) in enumerate(radii)
+#         tmp = p[1] + p[2]*r^p[3]
+#         push!(out, tmp)
+#     end
+#     return out
+# end
+
 lossFunction(u, p) = ϕ(p[:,1], u).-p[:,2]
 lossFunctionReduced(u, p) = ϕReduced(p[:,1], u).-p[:,2]
+lossFunctionReduced2(u, p) = ϕReduced2(p[:,1], p[:,2], u).-p[:,3]
 
 # Import and process data
 importedData = load(datadir("displacementFields", dateString, "$(dateString)_InitialSystem.jld2");
@@ -54,16 +66,10 @@ importedData = load(datadir("displacementFields", dateString, "$(dateString)_Ini
                             "VertexModel.../VertexModelContainers.jl.VertexModelContainers.ParametersContainer" => ParametersContainer
                 )
             )
-# importedData = load(datadir("displacementFields", "quadraticPotentialNoPressureMultiples", "Large2", "Large2_testSystem.jld2");
-#                 typemap=Dict("VertexModel.../VertexModelContainers.jl.VertexModelContainers.MatricesContainer" => MatricesContainer, 
-#                             "VertexModel.../VertexModelContainers.jl.VertexModelContainers.ParametersContainer" => ParametersContainer
-#                 )
-#             )
 
 @unpack R, params, matrices = importedData
 
 # Establish a set of cells for which ablated and divided results have been created
-# testFiles = filter(x->(occursin("Divided",x)||occursin("Ablated",x))&&occursin(".jld2",x), readdir(datadir("displacementFields", dateString)))
 testFiles = filter(x->occursin(".jld2",x), readdir(datadir("displacementFields", dateString)))
 dividedCellsAll = parse.(Int64, [i[(length(dateString)+1+length("Divided"))+1:end-5] for i in testFiles if occursin("Divided", i)])
 ablatedCellsAll = parse.(Int64, [i[(length(dateString)+1+length("Ablated"))+1:end-5] for i in testFiles if occursin("Ablated", i)])
@@ -73,8 +79,6 @@ dividedCells = setdiff(dividedCellsAll, peripheralCellIndices)
 ablatedCells = setdiff(ablatedCellsAll, peripheralCellIndices)
 t1Edges = setdiff(t1EdgesAll, peripheralCellIndices)
 # testCells = dividedCells∩ablatedCells
-
-centralCellThreshold = 0.3
 
 # Select which of the datasets to plot
 cellCentres = findCellCentresOfMass(R, matrices.A, matrices.B)
@@ -89,14 +93,14 @@ cellCentres = findCellCentresOfMass(R, matrices.A, matrices.B)
 Peffs_all = -0.5.*cocurlᶜ(R, matrices.A, matrices.B, 𝐡)
 Peffs_ablated = Peffs_all[ablatedCells]
 systemCOM = sum(R)./size(matrices.B,1)
-radii_all = norm.([r.-systemCOM for r in cellCentres])
-radii_ablated = radii_all[ablatedCells]
+radiiSystemCOM_all = norm.([r.-systemCOM for r in cellCentres])
+radiiSystemCOM_ablated = radii_all[ablatedCells]
 
-if order == "PeffRising"
-    sortedOrder = sortperm(Peffs_ablated)
-elseif order == "PeffFalling"    
-    sortedOrder = sortperm(Peffs_ablated, rev=true)
-elseif order=="Radius"     
-    sortedOrder = sortperm(radii_ablated)
-end
+# if order == "PeffRising"
+#     sortedOrder = sortperm(Peffs_ablated)
+# elseif order == "PeffFalling"    
+#     sortedOrder = sortperm(Peffs_ablated, rev=true)
+# elseif order=="Radius"     
+#     sortedOrder = sortperm(radii_ablated)
+# end
 

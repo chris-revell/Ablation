@@ -42,23 +42,6 @@ for (i,p) in enumerate([1, 2])#, 4, 5])
     axes[end].xlabel = L"P_{eff,i}"
     axes[end].ylabel = parameterLetters[i]
 
-    # # Distance from periphery vs param a, b, d, e
-    # push!(axes, Axis(fig[i, 3]))
-    # scatter!(axes[end], df[!,:r], df[!,p+1])#, color=colours)
-    # axes[end].xlabel = L"Distance\ from\ periphery"
-    # axes[end].ylabel = parameterLetters[i]
-
-    # # Cell area vs param a, b, d, e
-    # push!(axes, Axis(fig[i, 4]))
-    # scatter!(axes[end], df[!, :Aᵢ], df[!,p+1])#, color=colours)
-    # axes[end].xlabel = L"Cell\ area"
-    # axes[end].ylabel = parameterLetters[i]
-
-    # # Cell perimeter vs param a, b, d, e
-    # push!(axes, Axis(fig[i, 5]))
-    # scatter!(axes[end], df[!, :Lᵢ]./sqrt.(df[!, :Aᵢ]), df[!,p+1])#, color=colours)
-    # axes[end].xlabel = L"L_i / \sqrt A_i"
-    # axes[end].ylabel = parameterLetters[i]
 end
 
 # for a=6:15
@@ -83,18 +66,7 @@ axes[end].ylabel = L"e"
 # axes[end].ylabel = L"e"
 
 
-# # Resize axis panel
-# axwidth, axheight = widths(axes[1].scene.viewport[])
-# for ax in axes
-#     ax.width = axwidth
-#     ax.height = axheight
-# end
 
-# colsize!(fig.layout, 1, Aspect(1, 1.0))
-# colsize!(fig.layout, 2, Aspect(1, 1.0))
-# colsize!(fig.layout, 3, Aspect(1, 1.0))
-# colsize!(fig.layout, 4, Aspect(1, 1.0))
-# colsize!(fig.layout, 5, Aspect(1, 1.0))
 
 resize_to_layout!(fig)
 display(fig)
@@ -102,3 +74,9 @@ display(fig)
 # dateStringOut = "$(Dates.format(Dates.now(),"yy-mm-dd-HH-MM-SS"))"
 save(datadir("displacementFields", dateString, "fittingScatterPlots2.pdf"), fig)
 
+# # Resize axis panel
+# axwidth, axheight = widths(axes[1].scene.viewport[])
+# for ax in axes
+#     ax.width = axwidth
+#     ax.height = axheight
+# end
