@@ -157,5 +157,5 @@ hidespines!.(axes)
 resize_to_layout!(fig)
 display(fig)
 
-save(datadir("displacementFields", dateString, "displacementFieldExampleSingle.pdf"), fig)
+save(datadir("displacementFields", dateString, "Figure1.pdf"), fig)
 
