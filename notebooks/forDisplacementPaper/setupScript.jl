@@ -94,7 +94,7 @@ Peffs_all = -0.5.*cocurlᶜ(R, matrices.A, matrices.B, 𝐡)
 Peffs_ablated = Peffs_all[ablatedCells]
 systemCOM = sum(R)./size(matrices.B,1)
 radiiSystemCOM_all = norm.([r.-systemCOM for r in cellCentres])
-radiiSystemCOM_ablated = radii_all[ablatedCells]
+radiiSystemCOM_ablated = radiiSystemCOM_all[ablatedCells]
 
 # if order == "PeffRising"
 #     sortedOrder = sortperm(Peffs_ablated)

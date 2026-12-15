@@ -13,7 +13,7 @@ using InvertedIndices
 
 include(projectdir("notebooks", "forDisplacementPaper", "setupScript.jl"))
 
-ablatedCellIndex = sortperm(radii_ablated)[3]
+ablatedCellIndex = sortperm(radiiSystemCOM_ablated)[3]
 
 ablatedCell = ablatedCells[ablatedCellIndex]
 inFile = datadir("displacementFields", dateString, "$(dateString)_Ablated$(ablatedCell).jld2")
